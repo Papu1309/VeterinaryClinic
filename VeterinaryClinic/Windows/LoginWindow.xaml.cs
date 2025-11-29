@@ -24,9 +24,23 @@ namespace VeterinaryClinic.Windows
         {
             InitializeComponent();
             txtUsername.Focus();
+
+            // Добавляем обработчики событий клавиш
+            txtUsername.KeyDown += TxtUsername_KeyDown;
+            txtPassword.KeyDown += TxtPassword_KeyDown;
         }
 
-        private void BtnLogin_Click(object sender, RoutedEventArgs e)
+        private void btnLogin_Click(object sender, RoutedEventArgs e)
+        {
+            Login();
+        }
+
+        private void btnRegister_Click(object sender, RoutedEventArgs e)
+        {
+            Register();
+        }
+
+        private void Login()
         {
             string username = txtUsername.Text.Trim();
             string password = txtPassword.Password;
@@ -39,6 +53,7 @@ namespace VeterinaryClinic.Windows
 
             try
             {
+                // Проверяем подключение к базе
                 var user = Connection.entities.Users.FirstOrDefault(u =>
                            u.Username == username && u.Password == password);
 
@@ -60,26 +75,26 @@ namespace VeterinaryClinic.Windows
             }
         }
 
-        private void BtnRegister_Click(object sender, RoutedEventArgs e)
+        private void Register()
         {
             RegistrationWindow regWindow = new RegistrationWindow();
             regWindow.Show();
             this.Close();
         }
 
-        private void TxtUsername_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        private void TxtUsername_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == System.Windows.Input.Key.Enter)
+            if (e.Key == Key.Enter)
             {
                 txtPassword.Focus();
             }
         }
 
-        private void TxtPassword_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        private void TxtPassword_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == System.Windows.Input.Key.Enter)
+            if (e.Key == Key.Enter)
             {
-                BtnLogin_Click(sender, e);
+                Login();
             }
         }
     }

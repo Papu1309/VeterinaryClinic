@@ -65,75 +65,80 @@
         </Border>
 
         <!-- Main Content -->
-        <TabControl Grid.Row="1" Margin="10" Background="Transparent">
+        <TabControl Grid.Row="1" Margin="10" Background="Transparent" x:Name="tabControl">
             <!-- Dashboard Tab -->
             <TabItem Header="📊 Статистика">
                 <ScrollViewer>
                     <StackPanel Margin="20">
                         <TextBlock Text="Общая статистика" FontSize="20" FontWeight="Bold" 
-                                  Foreground="#1976D2" Margin="0,0,0,20"/>
+                      Foreground="#1976D2" Margin="0,0,0,20"/>
 
                         <WrapPanel>
                             <!-- Статистические карточки -->
                             <Border Background="#E3F2FD" CornerRadius="8" Padding="20" 
-                                   Margin="0,0,20,20" Width="200" Height="120">
+                       Margin="0,0,20,20" Width="200" Height="120">
                                 <StackPanel>
                                     <TextBlock Text="Клиентов" FontSize="14" Foreground="#1976D2"/>
                                     <TextBlock x:Name="txtClientsCount" FontSize="28" FontWeight="Bold" 
-                                              Foreground="#1976D2" Margin="0,5,0,0"/>
+                                  Foreground="#1976D2" Margin="0,5,0,0" Text="0"/>
                                 </StackPanel>
                             </Border>
 
                             <Border Background="#E8F5E8" CornerRadius="8" Padding="20" 
-                                   Margin="0,0,20,20" Width="200" Height="120">
+                       Margin="0,0,20,20" Width="200" Height="120">
                                 <StackPanel>
                                     <TextBlock Text="Животных" FontSize="14" Foreground="#388E3C"/>
                                     <TextBlock x:Name="txtAnimalsCount" FontSize="28" FontWeight="Bold" 
-                                              Foreground="#388E3C" Margin="0,5,0,0"/>
+                                  Foreground="#388E3C" Margin="0,5,0,0" Text="0"/>
                                 </StackPanel>
                             </Border>
 
                             <Border Background="#FFF3E0" CornerRadius="8" Padding="20" 
-                                   Margin="0,0,20,20" Width="200" Height="120">
+                       Margin="0,0,20,20" Width="200" Height="120">
                                 <StackPanel>
                                     <TextBlock Text="Записей сегодня" FontSize="14" Foreground="#F57C00"/>
                                     <TextBlock x:Name="txtTodayAppointments" FontSize="28" FontWeight="Bold" 
-                                              Foreground="#F57C00" Margin="0,5,0,0"/>
+                                  Foreground="#F57C00" Margin="0,5,0,0" Text="0"/>
                                 </StackPanel>
                             </Border>
 
                             <Border Background="#FFEBEE" CornerRadius="8" Padding="20" 
-                                   Margin="0,0,20,20" Width="200" Height="120">
+                       Margin="0,0,20,20" Width="200" Height="120">
                                 <StackPanel>
                                     <TextBlock Text="Всего записей" FontSize="14" Foreground="#D32F2F"/>
                                     <TextBlock x:Name="txtTotalAppointments" FontSize="28" FontWeight="Bold" 
-                                              Foreground="#D32F2F" Margin="0,5,0,0"/>
+                                  Foreground="#D32F2F" Margin="0,5,0,0" Text="0"/>
                                 </StackPanel>
                             </Border>
                         </WrapPanel>
 
                         <!-- Ближайшие записи -->
                         <TextBlock Text="Ближайшие записи" FontSize="18" FontWeight="Bold" 
-                                  Foreground="#1976D2" Margin="0,20,0,10"/>
+                      Foreground="#1976D2" Margin="0,20,0,10"/>
                         <DataGrid x:Name="dgRecentAppointments" Style="{StaticResource DataGridStyle}"
-                                 Height="200" Margin="0,0,0,20">
+                     Height="200" Margin="0,0,0,20" AutoGenerateColumns="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Время" Binding="{Binding AppointmentDate, StringFormat=dd.MM.yyyy HH:mm}" 
-                                                   Width="120" HeaderStyle="{StaticResource HeaderStyle}"/>
-                                <DataGridTextColumn Header="Животное" Binding="{Binding Animal.Name}" 
-                                                   Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
-                                <DataGridTextColumn Header="Вид" Binding="{Binding Animal.Species}" 
-                                                   Width="80" HeaderStyle="{StaticResource HeaderStyle}"/>
-                                <DataGridTextColumn Header="Услуга" Binding="{Binding Service.ServiceName}" 
-                                                   Width="150" HeaderStyle="{StaticResource HeaderStyle}"/>
+                                       Width="120" HeaderStyle="{StaticResource HeaderStyle}"/>
+                                <DataGridTextColumn Header="Животное" Binding="{Binding Animals.Name}" 
+                                       Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
+                                <DataGridTextColumn Header="Вид" Binding="{Binding Animals.Species}" 
+                                       Width="80" HeaderStyle="{StaticResource HeaderStyle}"/>
+                                <DataGridTextColumn Header="Услуга" Binding="{Binding Services.ServiceName}" 
+                                       Width="150" HeaderStyle="{StaticResource HeaderStyle}"/>
                                 <DataGridTextColumn Header="Статус" Binding="{Binding Status}" 
-                                                   Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
+                                       Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
                             </DataGrid.Columns>
                         </DataGrid>
+
+                        <!-- Статистика по услугам -->
+                        <TextBlock Text="Статистика по услугам" FontSize="18" FontWeight="Bold" 
+                      Foreground="#1976D2" Margin="0,20,0,10"/>
+                        <DataGrid x:Name="dgServiceStats" Style="{StaticResource DataGridStyle}"
+                     Height="200" AutoGenerateColumns="True"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-
             <!-- Clients Tab -->
             <TabItem Header="👥 Клиенты">
                 <Grid Margin="10">
@@ -275,13 +280,13 @@
                     <DataGrid x:Name="dgAppointments" Grid.Row="1" Style="{StaticResource DataGridStyle}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding AppointmentId}" Width="60" HeaderStyle="{StaticResource HeaderStyle}"/>
-                            <DataGridTextColumn Header="Животное" Binding="{Binding Animal.Name}" Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
-                            <DataGridTextColumn Header="Вид" Binding="{Binding Animal.Species}" Width="80" HeaderStyle="{StaticResource HeaderStyle}"/>
-                            <DataGridTextColumn Header="Услуга" Binding="{Binding Service.ServiceName}" Width="150" HeaderStyle="{StaticResource HeaderStyle}"/>
+                            <DataGridTextColumn Header="Животное" Binding="{Binding Animals.Name}" Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
+                            <DataGridTextColumn Header="Вид" Binding="{Binding Animals.Species}" Width="80" HeaderStyle="{StaticResource HeaderStyle}"/>
+                            <DataGridTextColumn Header="Услуга" Binding="{Binding Services.ServiceName}" Width="150" HeaderStyle="{StaticResource HeaderStyle}"/>
                             <DataGridTextColumn Header="Дата и время" Binding="{Binding AppointmentDate, StringFormat=dd.MM.yyyy HH:mm}" 
                                                Width="130" HeaderStyle="{StaticResource HeaderStyle}"/>
                             <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
-                            <DataGridTextColumn Header="Стоимость" Binding="{Binding Service.Price, StringFormat={}{0} руб.}" 
+                            <DataGridTextColumn Header="Стоимость" Binding="{Binding Services.Price, StringFormat={}{0} руб.}" 
                                                Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
                         </DataGrid.Columns>
                     </DataGrid>
@@ -289,21 +294,22 @@
             </TabItem>
 
             <!-- Services Tab -->
-            <TabItem Header="🩺 Услуги" Visibility="{Binding CanManageServices, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TabItem Header="🩺 Услуги">
                 <Grid Margin="10">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <DataGrid x:Name="dgServices" Grid.Row="0" Style="{StaticResource DataGridStyle}" IsReadOnly="True">
+                    <DataGrid x:Name="dgServices" Grid.Row="0" Style="{StaticResource DataGridStyle}" 
+                 AutoGenerateColumns="False" IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding ServiceId}" Width="60" HeaderStyle="{StaticResource HeaderStyle}"/>
                             <DataGridTextColumn Header="Услуга" Binding="{Binding ServiceName}" Width="200" HeaderStyle="{StaticResource HeaderStyle}"/>
                             <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="300" HeaderStyle="{StaticResource HeaderStyle}"/>
                             <DataGridTextColumn Header="Стоимость" Binding="{Binding Price, StringFormat={}{0} руб.}" 
-                                               Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
+                                   Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
                             <DataGridTextColumn Header="Длительность" Binding="{Binding DurationMinutes, StringFormat={}{0} мин.}" 
-                                               Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
+                                   Width="100" HeaderStyle="{StaticResource HeaderStyle}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>

@@ -35,5 +35,9 @@ namespace VeterinaryClinic.Connect
         public virtual Clients Clients { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Appointments> Appointments { get; set; }
+        public string ClientFullName
+        {
+            get { return Clients?.FullName ?? "Не указан"; }
+        }
     }
 }

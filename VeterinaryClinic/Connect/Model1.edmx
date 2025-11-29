@@ -307,7 +307,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <EntityContainer Name="VeterinaryClinicEntities2" annotation:LazyLoadingEnabled="true">
+        <EntityContainer Name="VeterinaryClinicEntities3" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="Animals" EntityType="Self.Animals" />
           <EntitySet Name="Appointments" EntityType="Self.Appointments" />
           <EntitySet Name="Clients" EntityType="Self.Clients" />
@@ -337,7 +337,7 @@
     <!-- C-S mapping content -->
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
-        <EntityContainerMapping StorageEntityContainer="Хранилище VeterinaryClinicModelContainer" CdmEntityContainer="VeterinaryClinicEntities2">
+        <EntityContainerMapping StorageEntityContainer="Хранилище VeterinaryClinicModelContainer" CdmEntityContainer="VeterinaryClinicEntities3">
           <EntitySetMapping Name="Animals">
             <EntityTypeMapping TypeName="VeterinaryClinicModel.Animals">
               <MappingFragment StoreEntitySet="Animals">

@@ -13,10 +13,33 @@ namespace VeterinaryClinic.Connect
 
     public class Connection
     {
-        public static VeterinaryClinicEntities2 entities = new VeterinaryClinicEntities2();
+        //public static VeterinaryClinicEntities3 entities = new VeterinaryClinicEntities3();
+        private static VeterinaryClinicEntities3 _entities;
+
+        public static VeterinaryClinicEntities3 entities
+        {
+            get
+            {
+                if (_entities == null)
+                {
+                    _entities = new VeterinaryClinicEntities3();
+                }
+                return _entities;
+            }
+        }
+
+        public static void RefreshContext()
+        {
+            if (_entities != null)
+            {
+                _entities.Dispose();
+                _entities = null;
+            }
+        }
+
     }
 
-    //public partial class VeterinaryClinicEntities : DbContext
+    //public partial class VeterinaryClinicEntities3 : DbContext
     //{
     //    public VeterinaryClinicEntities()
     //        : base("name=VeterinaryClinicEntities")

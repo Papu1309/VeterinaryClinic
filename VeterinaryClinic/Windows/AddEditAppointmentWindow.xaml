@@ -6,67 +6,79 @@
         xmlns:local="clr-namespace:VeterinaryClinic.Windows"
         mc:Ignorable="d"
         Title="AddEditAppointmentWindow" Height="450" Width="800">
-    <Grid Margin="20">
-        <StackPanel>
-            <TextBlock Text="{Binding WindowTitle}" FontSize="20" FontWeight="Bold" 
-                      HorizontalAlignment="Center" Margin="0,0,0,20"/>
+    <Grid Background="#FFE3F2FD">
+        <Border Background="White" CornerRadius="10" Margin="20" Padding="20">
+            <StackPanel>
+                <TextBlock Text="{Binding WindowTitle}" FontSize="20" FontWeight="Bold" 
+                          Foreground="#1976D2" HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <TextBlock Text="Животное:" Grid.Row="0" Grid.Column="0" Margin="0,10,10,5"/>
-                <ComboBox x:Name="cmbAnimals" Grid.Row="0" Grid.Column="1" Height="25" 
-                         DisplayMemberPath="AnimalInfo" SelectedValuePath="AnimalId"
-                         SelectionChanged="CmbAnimals_SelectionChanged"/>
+                    <TextBlock Text="Животное:" Grid.Row="0" Grid.Column="0" Margin="0,10,10,5" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="cmbAnimals" Grid.Row="0" Grid.Column="1" Height="25" 
+                             DisplayMemberPath="AnimalInfo" SelectedValuePath="AnimalId"
+                             SelectedValue="{Binding CurrentAppointment.AnimalId}"
+                             SelectionChanged="CmbAnimals_SelectionChanged"/>
 
-                <TextBlock Text="Владелец:" Grid.Row="1" Grid.Column="0" Margin="0,10,10,5"/>
-                <TextBlock x:Name="txtOwnerInfo" Grid.Row="1" Grid.Column="1" Margin="0,10,0,5"/>
+                    <TextBlock Text="Владелец:" Grid.Row="1" Grid.Column="0" Margin="0,10,10,5" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="txtOwnerInfo" Grid.Row="1" Grid.Column="1" Margin="0,10,0,5" 
+                              FontSize="14" TextWrapping="Wrap"/>
 
-                <TextBlock Text="Услуга:" Grid.Row="2" Grid.Column="0" Margin="0,10,10,5"/>
-                <ComboBox x:Name="cmbServices" Grid.Row="2" Grid.Column="1" Height="25" 
-                         DisplayMemberPath="ServiceName" SelectedValuePath="ServiceId"
-                         SelectionChanged="CmbServices_SelectionChanged"/>
+                    <TextBlock Text="Услуга:" Grid.Row="2" Grid.Column="0" Margin="0,10,10,5" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="cmbServices" Grid.Row="2" Grid.Column="1" Height="25" 
+                             DisplayMemberPath="ServiceName" SelectedValuePath="ServiceId"
+                             SelectedValue="{Binding CurrentAppointment.ServiceId}"
+                             SelectionChanged="CmbServices_SelectionChanged"/>
 
-                <TextBlock Text="Стоимость:" Grid.Row="3" Grid.Column="0" Margin="0,10,10,5"/>
-                <TextBlock x:Name="txtPrice" Grid.Row="3" Grid.Column="1" Margin="0,10,0,5" FontWeight="Bold"/>
+                    <TextBlock Text="Стоимость:" Grid.Row="3" Grid.Column="0" Margin="0,10,10,5" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="txtPrice" Grid.Row="3" Grid.Column="1" Margin="0,10,0,5" 
+                              FontSize="14" FontWeight="Bold" Foreground="#1976D2"/>
 
-                <TextBlock Text="Дата и время:" Grid.Row="4" Grid.Column="0" Margin="0,10,10,5"/>
-                <DatePicker x:Name="dpDate" Grid.Row="4" Grid.Column="1" Height="25" 
-                           SelectedDate="{Binding CurrentAppointment.AppointmentDate}"/>
+                    <TextBlock Text="Дата:" Grid.Row="4" Grid.Column="0" Margin="0,10,10,5" FontWeight="SemiBold"/>
+                    <DatePicker x:Name="dpDate" Grid.Row="4" Grid.Column="1" Height="25" 
+                               SelectedDate="{Binding CurrentAppointment.AppointmentDate}"/>
 
-                <TextBlock Text="Время:" Grid.Row="5" Grid.Column="0" Margin="0,10,10,5"/>
-                <ComboBox x:Name="cmbTime" Grid.Row="5" Grid.Column="1" Height="25" 
-                         SelectedValue="{Binding AppointmentTime}">
-                    <ComboBoxItem Content="09:00"/>
-                    <ComboBoxItem Content="10:00"/>
-                    <ComboBoxItem Content="11:00"/>
-                    <ComboBoxItem Content="12:00"/>
-                    <ComboBoxItem Content="14:00"/>
-                    <ComboBoxItem Content="15:00"/>
-                    <ComboBoxItem Content="16:00"/>
-                    <ComboBoxItem Content="17:00"/>
-                </ComboBox>
-            </Grid>
+                    <TextBlock Text="Время:" Grid.Row="5" Grid.Column="0" Margin="0,10,10,5" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="cmbTime" Grid.Row="5" Grid.Column="1" Height="25" 
+                             SelectionChanged="CmbTime_SelectionChanged">
+                        <ComboBoxItem Content="08:00"/>
+                        <ComboBoxItem Content="09:00"/>
+                        <ComboBoxItem Content="10:00"/>
+                        <ComboBoxItem Content="11:00"/>
+                        <ComboBoxItem Content="12:00"/>
+                        <ComboBoxItem Content="13:00"/>
+                        <ComboBoxItem Content="14:00"/>
+                        <ComboBoxItem Content="15:00"/>
+                        <ComboBoxItem Content="16:00"/>
+                        <ComboBoxItem Content="17:00"/>
+                        <ComboBoxItem Content="18:00"/>
+                    </ComboBox>
+                </Grid>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
-                <Button x:Name="btnSave" Content="Сохранить" Click="BtnSave_Click" 
-                       Height="30" Width="100" Background="LightBlue" Margin="0,0,10,0"/>
-                <Button x:Name="btnCancel" Content="Отмена" Click="BtnCancel_Click" 
-                       Height="30" Width="100"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,30,0,0">
+                    <Button x:Name="btnSave" Content="Сохранить" Click="BtnSave_Click" 
+                           Height="35" Width="120" Background="#4CAF50" Foreground="White" 
+                           FontWeight="Bold" Margin="0,0,15,0" BorderThickness="0"/>
+                    <Button x:Name="btnCancel" Content="Отмена" Click="BtnCancel_Click" 
+                           Height="35" Width="120" Background="#78909C" Foreground="White" 
+                           BorderThickness="0"/>
+                </StackPanel>
+
+                <TextBlock x:Name="txtMessage" Foreground="Red" Margin="0,15,0,0" 
+                          TextWrapping="Wrap" TextAlignment="Center" FontWeight="SemiBold"/>
             </StackPanel>
-
-            <TextBlock x:Name="txtMessage" Foreground="Red" Margin="0,10,0,0" TextWrapping="Wrap"/>
-        </StackPanel>
+        </Border>
     </Grid>
 </Window>

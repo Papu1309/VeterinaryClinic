@@ -13,10 +13,10 @@ namespace VeterinaryClinic.Connect
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class VeterinaryClinicEntities2 : DbContext
+    public partial class VeterinaryClinicEntities3 : DbContext
     {
-        public VeterinaryClinicEntities2()
-            : base("name=VeterinaryClinicEntities2")
+        public VeterinaryClinicEntities3()
+            : base("name=VeterinaryClinicEntities3")
         {
         }
     

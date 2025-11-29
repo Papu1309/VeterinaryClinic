@@ -17,49 +17,105 @@ using VeterinaryClinic.Connect;
 using System.Data.SqlClient;
 using VeterinaryClinic.Windows;
 using VeterinaryClinic.Properties;
+using System.Data.Entity.Core.Objects;
 
 namespace VeterinaryClinic
 {
+
     /// <summary>
     /// Логика взаимодействия для MainWindow.xaml
     /// </summary>
     public partial class MainWindow : Window
     {
         // Свойства для привязки прав доступа
-        public bool CanManageClients { get; set; }
-        public bool CanManageAnimals { get; set; }
-        public bool CanManageAppointments { get; set; }
-        public bool CanManageServices { get; set; }
-        public bool CanManagePayments { get; set; }
-
         public MainWindow()
         {
             InitializeComponent();
             Loaded += MainWindow_Loaded;
-            DataContext = this;
         }
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            SetupUserPermissions();
-            LoadData();
-            UpdateStats();
-            UpdateDashboard();
-            UpdateUserInfo();
+            try
+            {
+                // Проверяем подключение к базе
+                if (!CheckDatabaseConnection())
+                {
+                    MessageBox.Show("Не удалось подключиться к базе данных. Приложение будет закрыто.",
+                        "Ошибка подключения", MessageBoxButton.OK, MessageBoxImage.Error);
+                    this.Close();
+                    return;
+                }
+
+                SetupUserPermissions();
+                LoadAllData();
+                UpdateUserInfo();
+
+                MessageBox.Show("Данные успешно загружены!", "Успех",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка при загрузке приложения: {ex.Message}",
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private bool CheckDatabaseConnection()
+        {
+            try
+            {
+                // Простая проверка подключения
+                var test = Connection.entities.Users.Count();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка подключения к базе данных:\n{ex.Message}\n\n" +
+                    "Убедитесь, что:\n" +
+                    "1. SQL Server запущен\n" +
+                    "2. База данных VeterinaryClinic существует\n" +
+                    "3. Connection string настроен правильно",
+                    "Ошибка подключения", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
         }
 
         private void SetupUserPermissions()
         {
-            // Устанавливаем права доступа на основе роли пользователя
-            CanManageClients = SecurityManager.CanManageClients();
-            CanManageAnimals = SecurityManager.CanManageAnimals();
-            CanManageAppointments = SecurityManager.CanManageAppointments();
-            CanManageServices = SecurityManager.CanManageServices();
-            CanManagePayments = SecurityManager.CanManagePayments();
+            if (SecurityManager.CurrentUser == null) return;
 
-            // Обновляем привязки
-            DataContext = null;
-            DataContext = this;
+            bool canEdit = SecurityManager.CanManageClients();
+
+            // Устанавливаем видимость кнопок
+            btnAddClient.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+            btnEditClient.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+            btnDeleteClient.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+
+            btnAddAnimal.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+            btnEditAnimal.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+            btnDeleteAnimal.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+
+            btnAddAppointment.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+            btnEditAppointment.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+            btnDeleteAppointment.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+            btnCompleteAppointment.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+
+            btnPayment.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+
+            // Вкладка услуг только для администраторов
+            if (SecurityManager.CurrentUser.Role != "Admin")
+            {
+                // Находим вкладку услуг и скрываем ее
+                foreach (TabItem item in tabControl.Items)
+                {
+                    if (item.Header.ToString().Contains("🩺"))
+                    {
+                        item.Visibility = Visibility.Collapsed;
+                        break;
+                    }
+                }
+            }
         }
 
         private void UpdateUserInfo()
@@ -72,18 +128,31 @@ namespace VeterinaryClinic
             }
         }
 
-        private void LoadData()
+        private void LoadAllData()
         {
             try
             {
-                dgClients.ItemsSource = Connection.entities.Clients.ToList();
-                dgAnimals.ItemsSource = Connection.entities.Animals.Include(a => a.Clients).ToList();
-                dgAppointments.ItemsSource = Connection.entities.Appointments
-                    .Include(a => a.Animals)
-                    .Include(a => a.Services)
-                    .ToList();
-                dgServices.ItemsSource = Connection.entities.Services.ToList();
-                dgPayments.ItemsSource = Connection.entities.Payments.ToList();
+                // Очищаем текущие данные
+                dgClients.ItemsSource = null;
+                dgAnimals.ItemsSource = null;
+                dgAppointments.ItemsSource = null;
+                dgServices.ItemsSource = null;
+                dgPayments.ItemsSource = null;
+                dgRecentAppointments.ItemsSource = null;
+                dgServiceStats.ItemsSource = null;
+
+                // Загружаем данные последовательно
+                LoadClients();
+                LoadAnimals();
+                LoadAppointments();
+                LoadServices();
+                LoadPayments();
+                LoadStatistics();
+
+                UpdateStatsText();
+
+                // Принудительно обновляем отображение
+                CommandManager.InvalidateRequerySuggested();
             }
             catch (Exception ex)
             {
@@ -91,8 +160,132 @@ namespace VeterinaryClinic
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+        private void RefreshDataGrids()
+        {
+            // Принудительно обновляем все DataGrid
+            dgClients.Items.Refresh();
+            dgAnimals.Items.Refresh();
+            dgAppointments.Items.Refresh();
+            dgServices.Items.Refresh();
+            dgPayments.Items.Refresh();
+            dgRecentAppointments.Items.Refresh();
+            dgServiceStats.Items.Refresh();
+        }
 
-        private void UpdateStats()
+        private void LoadClients()
+        {
+            try
+            {
+                var clients = Connection.entities.Clients.ToList();
+                dgClients.ItemsSource = clients;
+                System.Diagnostics.Debug.WriteLine($"Загружено клиентов: {clients.Count}");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки клиентов: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void LoadAnimals()
+        {
+            try
+            {
+                var animals = Connection.entities.Animals
+                    .Include(a => a.Clients)  // Загружаем клиента
+                    .ToList();
+                dgAnimals.ItemsSource = animals;
+                System.Diagnostics.Debug.WriteLine($"Загружено животных: {animals.Count}");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки животных: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void LoadAppointments()
+        {
+            try
+            {
+                // Явно загружаем связанные данные
+                var appointments = Connection.entities.Appointments
+                    .Include(a => a.Animals)  // Загружаем животное
+                    .Include(a => a.Services) // Загружаем услугу
+                    .ToList();
+
+                dgAppointments.ItemsSource = appointments;
+
+                // Загружаем ближайшие записи для статистики
+                var recentAppointments = appointments
+                    .Where(a => a.AppointmentDate >= DateTime.Now)
+                    .OrderBy(a => a.AppointmentDate)
+                    .Take(10)
+                    .ToList();
+                dgRecentAppointments.ItemsSource = recentAppointments;
+
+                System.Diagnostics.Debug.WriteLine($"Загружено записей: {appointments.Count}");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки записей: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void LoadServices()
+        {
+            try
+            {
+                var services = Connection.entities.Services.ToList();
+                dgServices.ItemsSource = services;
+                System.Diagnostics.Debug.WriteLine($"Загружено услуг: {services.Count}");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки услуг: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void LoadPayments()
+        {
+            try
+            {
+                var payments = Connection.entities.Payments.ToList();
+                dgPayments.ItemsSource = payments;
+                System.Diagnostics.Debug.WriteLine($"Загружено платежей: {payments.Count}");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки платежей: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void LoadStatistics()
+        {
+            try
+            {
+                // Простая статистика по услугам
+                var serviceStats = Connection.entities.Services
+                    .Select(s => new
+                    {
+                        Услуга = s.ServiceName,
+                        Цена = s.Price,
+                        Количество_назначений = s.Appointments.Count
+                    })
+                    .ToList();
+
+                dgServiceStats.ItemsSource = serviceStats;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Ошибка загрузки статистики: {ex.Message}");
+            }
+        }
+
+        private void UpdateStatsText()
         {
             try
             {
@@ -100,9 +293,15 @@ namespace VeterinaryClinic
                 int animalsCount = Connection.entities.Animals.Count();
                 int appointmentsCount = Connection.entities.Appointments.Count();
                 int todayAppointments = Connection.entities.Appointments
-                    .Count(a => DbFunctions.TruncateTime(a.AppointmentDate) == DbFunctions.TruncateTime(DateTime.Today));
+                    .Count(a => a.AppointmentDate.Date == DateTime.Today);
 
                 txtStats.Text = $"Клиентов: {clientsCount} | Животных: {animalsCount} | Записей: {appointmentsCount} | Сегодня: {todayAppointments}";
+
+                // Обновляем счетчики на дашборде
+                txtClientsCount.Text = clientsCount.ToString();
+                txtAnimalsCount.Text = animalsCount.ToString();
+                txtTotalAppointments.Text = appointmentsCount.ToString();
+                txtTodayAppointments.Text = todayAppointments.ToString();
             }
             catch (Exception ex)
             {
@@ -110,37 +309,7 @@ namespace VeterinaryClinic
             }
         }
 
-        private void UpdateDashboard()
-        {
-            try
-            {
-                // Обновляем счетчики
-                txtClientsCount.Text = Connection.entities.Clients.Count().ToString();
-                txtAnimalsCount.Text = Connection.entities.Animals.Count().ToString();
-                txtTotalAppointments.Text = Connection.entities.Appointments.Count().ToString();
-                txtTodayAppointments.Text = Connection.entities.Appointments
-                    .Count(a => DbFunctions.TruncateTime(a.AppointmentDate) == DbFunctions.TruncateTime(DateTime.Today))
-                    .ToString();
-
-                // Ближайшие записи
-                var recentAppointments = Connection.entities.Appointments
-                    .Include(a => a.Animals)
-                    .Include(a => a.Services)
-                    .Where(a => a.AppointmentDate >= DateTime.Now)
-                    .OrderBy(a => a.AppointmentDate)
-                    .Take(10)
-                    .ToList();
-
-                dgRecentAppointments.ItemsSource = recentAppointments;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка обновления дашборда: {ex.Message}", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        // Clients Management
+        // Обработчики кнопок (упрощенные версии)
         private void BtnAddClient_Click(object sender, RoutedEventArgs e)
         {
             if (!SecurityManager.CanManageClients())
@@ -153,9 +322,10 @@ namespace VeterinaryClinic
             AddEditClientWindow window = new AddEditClientWindow();
             if (window.ShowDialog() == true)
             {
-                LoadData();
-                UpdateStats();
-                UpdateDashboard();
+                LoadClients();
+                UpdateStatsText();
+                MessageBox.Show("Клиент успешно добавлен!", "Успех",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -173,7 +343,9 @@ namespace VeterinaryClinic
                 AddEditClientWindow window = new AddEditClientWindow(selectedClient);
                 if (window.ShowDialog() == true)
                 {
-                    LoadData();
+                    LoadClients();
+                    MessageBox.Show("Данные клиента обновлены!", "Успех",
+                        MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             else
@@ -194,7 +366,7 @@ namespace VeterinaryClinic
 
             if (dgClients.SelectedItem is Clients selectedClient)
             {
-                var result = MessageBox.Show($"Удалить клиента {selectedClient.FirstName}? Это действие нельзя отменить.",
+                var result = MessageBox.Show($"Удалить клиента {selectedClient.FirstName} {selectedClient.LastName}? Это действие нельзя отменить.",
                     "Подтверждение удаления", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
                 if (result == MessageBoxResult.Yes)
@@ -203,9 +375,10 @@ namespace VeterinaryClinic
                     {
                         Connection.entities.Clients.Remove(selectedClient);
                         Connection.entities.SaveChanges();
-                        LoadData();
-                        UpdateStats();
-                        UpdateDashboard();
+                        LoadClients();
+                        UpdateStatsText();
+                        MessageBox.Show("Клиент успешно удален!", "Успех",
+                            MessageBoxButton.OK, MessageBoxImage.Information);
                     }
                     catch (Exception ex)
                     {
@@ -221,31 +394,6 @@ namespace VeterinaryClinic
             }
         }
 
-        private void TxtClientSearch_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            var searchText = txtClientSearch.Text.ToLower();
-            if (string.IsNullOrWhiteSpace(searchText))
-            {
-                dgClients.ItemsSource = Connection.entities.Clients.ToList();
-            }
-            else
-            {
-                dgClients.ItemsSource = Connection.entities.Clients
-                    .Where(c => c.FirstName.ToLower().Contains(searchText) ||
-                               c.LastName.ToLower().Contains(searchText) ||
-                               (c.Phone != null && c.Phone.Contains(searchText)) ||
-                               (c.Email != null && c.Email.ToLower().Contains(searchText)))
-                    .ToList();
-            }
-        }
-
-        private void BtnClearSearch_Click(object sender, RoutedEventArgs e)
-        {
-            txtClientSearch.Text = "";
-            txtClientSearch.Focus();
-        }
-
-        // Animals Management
         private void BtnAddAnimal_Click(object sender, RoutedEventArgs e)
         {
             if (!SecurityManager.CanManageAnimals())
@@ -258,9 +406,10 @@ namespace VeterinaryClinic
             AddEditAnimalWindow window = new AddEditAnimalWindow();
             if (window.ShowDialog() == true)
             {
-                LoadData();
-                UpdateStats();
-                UpdateDashboard();
+                LoadAnimals();
+                UpdateStatsText();
+                MessageBox.Show("Животное успешно добавлено!", "Успех",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -278,7 +427,9 @@ namespace VeterinaryClinic
                 AddEditAnimalWindow window = new AddEditAnimalWindow(selectedAnimal);
                 if (window.ShowDialog() == true)
                 {
-                    LoadData();
+                    LoadAnimals();
+                    MessageBox.Show("Данные животного обновлены!", "Успех",
+                        MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             else
@@ -308,9 +459,10 @@ namespace VeterinaryClinic
                     {
                         Connection.entities.Animals.Remove(selectedAnimal);
                         Connection.entities.SaveChanges();
-                        LoadData();
-                        UpdateStats();
-                        UpdateDashboard();
+                        LoadAnimals();
+                        UpdateStatsText();
+                        MessageBox.Show("Животное успешно удалено!", "Успех",
+                            MessageBoxButton.OK, MessageBoxImage.Information);
                     }
                     catch (Exception ex)
                     {
@@ -326,7 +478,6 @@ namespace VeterinaryClinic
             }
         }
 
-        // Appointments Management
         private void BtnAddAppointment_Click(object sender, RoutedEventArgs e)
         {
             if (!SecurityManager.CanManageAppointments())
@@ -339,9 +490,10 @@ namespace VeterinaryClinic
             AddEditAppointmentWindow window = new AddEditAppointmentWindow();
             if (window.ShowDialog() == true)
             {
-                LoadData();
-                UpdateStats();
-                UpdateDashboard();
+                LoadAppointments();
+                UpdateStatsText();
+                MessageBox.Show("Запись успешно создана!", "Успех",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -359,7 +511,9 @@ namespace VeterinaryClinic
                 AddEditAppointmentWindow window = new AddEditAppointmentWindow(selectedAppointment);
                 if (window.ShowDialog() == true)
                 {
-                    LoadData();
+                    LoadAppointments();
+                    MessageBox.Show("Запись успешно обновлена!", "Успех",
+                        MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             else
@@ -389,9 +543,10 @@ namespace VeterinaryClinic
                     {
                         Connection.entities.Appointments.Remove(selectedAppointment);
                         Connection.entities.SaveChanges();
-                        LoadData();
-                        UpdateStats();
-                        UpdateDashboard();
+                        LoadAppointments();
+                        UpdateStatsText();
+                        MessageBox.Show("Запись успешно удалена!", "Успех",
+                            MessageBoxButton.OK, MessageBoxImage.Information);
                     }
                     catch (Exception ex)
                     {
@@ -427,8 +582,10 @@ namespace VeterinaryClinic
                     {
                         selectedAppointment.Status = "Completed";
                         Connection.entities.SaveChanges();
-                        LoadData();
-                        UpdateDashboard();
+                        LoadAppointments();
+                        UpdateStatsText();
+                        MessageBox.Show("Запись успешно завершена!", "Успех",
+                            MessageBoxButton.OK, MessageBoxImage.Information);
                     }
                     catch (Exception ex)
                     {
@@ -460,11 +617,25 @@ namespace VeterinaryClinic
 
         private void BtnRefresh_Click(object sender, RoutedEventArgs e)
         {
-            LoadData();
-            UpdateStats();
-            UpdateDashboard();
-            MessageBox.Show("Данные обновлены!", "Обновление",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            try
+            {
+                // Обновляем контекст данных
+                Connection.RefreshContext();
+
+                // Перезагружаем все данные
+                LoadAllData();
+
+                // Обновляем интерфейс
+                RefreshDataGrids();
+
+                MessageBox.Show("Данные успешно обновлены!", "Обновление",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка обновления данных: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
@@ -481,6 +652,32 @@ namespace VeterinaryClinic
             }
         }
 
+        private void TxtClientSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            // Простой поиск клиентов
+            var searchText = txtClientSearch.Text.ToLower();
+            if (string.IsNullOrWhiteSpace(searchText))
+            {
+                LoadClients();
+            }
+            else
+            {
+                var filteredClients = Connection.entities.Clients
+                    .Where(c => c.FirstName.ToLower().Contains(searchText) ||
+                               c.LastName.ToLower().Contains(searchText) ||
+                               (c.Phone != null && c.Phone.Contains(searchText)) ||
+                               (c.Email != null && c.Email.ToLower().Contains(searchText)))
+                    .ToList();
+                dgClients.ItemsSource = filteredClients;
+            }
+        }
+
+        private void BtnClearSearch_Click(object sender, RoutedEventArgs e)
+        {
+            txtClientSearch.Text = "";
+            LoadClients();
+        }
+
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
             var result = MessageBox.Show("Вы уверены, что хотите закрыть приложение?", "Подтверждение закрытия",
@@ -491,5 +688,6 @@ namespace VeterinaryClinic
                 e.Cancel = true;
             }
         }
+
     }
 }

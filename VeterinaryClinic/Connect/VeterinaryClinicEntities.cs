@@ -16,12 +16,15 @@ namespace VeterinaryClinic.Connect
         public VeterinaryClinicEntities()
             : base("name=VeterinaryClinicEntities")
         {
+            // Отключаем ленивую загрузку
+            this.Configuration.LazyLoadingEnabled = false;
+            // Включаем отслеживание изменений
+            this.Configuration.ProxyCreationEnabled = false;
         }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
-            // Отключаем каскадное удаление для всех отношений
-            modelBuilder.Conventions.Remove<System.Data.Entity.ModelConfiguration.Conventions.OneToManyCascadeDeleteConvention>();
+            // Базовая конфигурация
         }
 
         public virtual DbSet<Users> Users { get; set; }
@@ -30,6 +33,7 @@ namespace VeterinaryClinic.Connect
         public virtual DbSet<Services> Services { get; set; }
         public virtual DbSet<Appointments> Appointments { get; set; }
         public virtual DbSet<Payments> Payments { get; set; }
-    
     }
+
 }
+

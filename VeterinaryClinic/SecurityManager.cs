@@ -11,11 +11,6 @@ namespace VeterinaryClinic
     {
         public static Users CurrentUser { get; set; }
 
-        public static bool CanViewClients()
-        {
-            return CurrentUser != null;
-        }
-
         public static bool CanManageClients()
         {
             return CurrentUser != null && (CurrentUser.Role == "Admin" || CurrentUser.Role == "Veterinarian");
@@ -31,19 +26,9 @@ namespace VeterinaryClinic
             return CurrentUser != null && (CurrentUser.Role == "Admin" || CurrentUser.Role == "Veterinarian");
         }
 
-        public static bool CanManageServices()
-        {
-            return CurrentUser != null && CurrentUser.Role == "Admin";
-        }
-
         public static bool CanManagePayments()
         {
             return CurrentUser != null && (CurrentUser.Role == "Admin" || CurrentUser.Role == "Veterinarian");
-        }
-
-        public static bool CanViewReports()
-        {
-            return CurrentUser != null;
         }
 
         public static string GetUserRoleDisplayName(string role)
